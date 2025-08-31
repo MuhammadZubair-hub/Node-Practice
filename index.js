@@ -1,62 +1,52 @@
-// Assignment 1 : If we delete node_modules. How to run our application again successfully ?
-// Assignment 2 : How to use command line arguments in Node JS. Like node index.js 3 2 - how can I get 3 and 2 to be used in my programs.
+const http = require('http')
 
-const OS = require('os')
+const fs = require('fs')
 
-const arg = process.argv;
-
-console.log('The node.js file is : ', arg[0])
-
-console.log('The running file is   : ', arg[1])
-
-console.log('The user pass this arg : ', arg[2])
+const index = fs.readFileSync('index.html','utf-8')
+const jsonData = JSON.parse(fs.readFileSync('data.json','utf-8'))
+const product = jsonData.products[0]
+console.log(product);
 
 
-if(arg[2]){
 
-    console.log('the sum of argument is :' ,sum(parseInt(arg[2]),parseInt(arg[3])))
+const data ={age :2}
 
-    function sum (a,b) {
-    console.log('i am being calling')
-        return(a+b)
+const server = http.createServer((req,res)=>{
+
+    console.log('server started');
+
+    // here wo are not giving any reponse back to user thats way we are on still loading side 
+
+    // now here we will send some response to user 
+
+    // res.setHeader('Content-Type', 'text/html')
+    // res.end('<h1>First Server Response</h1>')
+
+    // res.setHeader('Content-Type', 'application/json')
+    // res.end(JSON.stringify(data))
+    console.log('the current path is ', req.url)
+
+
+    switch(req.url){
+        case '/htmlfile' :
+            res.setHeader('Content-Type','text/html')
+            //dumanic file rendering on serveri side 
+            const dynamicIindex = index.replace('**tittle**',product.title).replace('**url**',product.thumbnail)
+            res.end(dynamicIindex)
+            break;
+
+        case '/data' :
+            res.setHeader('Content-Type','application/json')
+            res.end(JSON.stringify(product))
+            break;
+            
+        default :
+            res.writeHead(404)
+            res.end('<h1>Page Not Found </h1>')
     }
-    
-}
+
+});
 
 
-// Assignment 3 : Explore the os module in Node Js from their documentation. What all info you can access from it about your operating system ?
-
-
-console.log('The paltform is  : ', OS.platform())
-
-console.log('The machine is  : ', OS.machine())
-console.log('The hostname is  : ', OS.hostname())
-
-// Assignment 4 : Explore about Asynchronous nature of JS as a single threaded language and how it is achieved using Event Loop. Video are given below in related videos sections.
-// Assignment 5 [Challenge] : Can you run a system command from Node JS javascript file e.g. ls dir commands ? and can you store its output in a text file ?
-
-
-// const { exec } = require('child_process');
-// const fs = require('fs');
-
-// exec('ls -l', (error, stdout, stderr) => {
-//   if (error) {
-//     console.error(`exec error: ${error}`);
-//     return;
-//   }
-//   if (stderr) {
-//     console.error(`stderr: ${stderr}`);
-//     return;
-//   }
-
-//   // Write the stdout to a file
-//   fs.writeFile('demo.txt', stdout, (err) => {
-//     if (err) {
-//       console.error(`Error writing to file: ${err}`);
-//       return;
-//     }
-//     console.log('Output saved to output.txt');
-//   });
-// });
-
+server.listen(8080);
 
