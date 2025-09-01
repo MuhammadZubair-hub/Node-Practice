@@ -1,52 +1,66 @@
-const http = require('http')
 
 const fs = require('fs')
 
 const index = fs.readFileSync('index.html','utf-8')
 const jsonData = JSON.parse(fs.readFileSync('data.json','utf-8'))
-const product = jsonData.products[0]
-console.log(product);
+const product = jsonData.products
+//console.log(product);
+
+const express= require('express');
 
 
+const server = express();
 
-const data ={age :2}
+// This server.use is used for creating middalware in between client and request .. this log can be saved further in txt file 
+// this is application level middalware 
 
-const server = http.createServer((req,res)=>{
-
-    console.log('server started');
-
-    // here wo are not giving any reponse back to user thats way we are on still loading side 
-
-    // now here we will send some response to user 
-
-    // res.setHeader('Content-Type', 'text/html')
-    // res.end('<h1>First Server Response</h1>')
-
-    // res.setHeader('Content-Type', 'application/json')
-    // res.end(JSON.stringify(data))
-    console.log('the current path is ', req.url)
+server.use((req, res, next)=>{
+    console.log(req.method, req.ip,  req.hostname,  new Date() );
+    next()
+})
 
 
-    switch(req.url){
-        case '/htmlfile' :
-            res.setHeader('Content-Type','text/html')
-            //dumanic file rendering on serveri side 
-            const dynamicIindex = index.replace('**tittle**',product.title).replace('**url**',product.thumbnail)
-            res.end(dynamicIindex)
-            break;
+// this is router level middlaware 
+const auth = (req, res, next)=>{
 
-        case '/data' :
-            res.setHeader('Content-Type','application/json')
-            res.end(JSON.stringify(product))
-            break;
-            
-        default :
-            res.writeHead(404)
-            res.end('<h1>Page Not Found </h1>')
+    console.log(req.query)
+    if(req.query.password === '123')
+    {
+        next();
+        res.sendStatus(200);
+    }
+    else{
+        res.json([
+            ' Username or passsword is incorrect',
+            {
+                status : false,
+                userId : null
+            }
+        ])
+        res.sendStatus(401)
+        
     }
 
-});
+}
 
 
-server.listen(8080);
+server.get('/',(req,res)=>{
+    res.json({Type : 'GET'})
+})
+
+server.post('/',auth,(req,res)=>{
+    
+    res.json({Type : 'POST'})
+})
+server.patch('/',(req,res)=>{
+    res.json({Type : 'patch'})
+})
+server.delete('/',(req,res)=>{
+    res.json({Type : 'Delete'})
+})
+
+
+server.listen(8080,()=>{
+    console.log('express server started');
+})
 
